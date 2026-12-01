@@ -16,6 +16,8 @@ public class MigrateLinuxTest {
 		Files.write(new File(base, "tabs.txt").toPath(), "ui=2\n".getBytes());
 		Files.write(new File(base, "che779.xml").toPath(), "<v1/>".getBytes());
 		boolean v2 = false; // P1 chỉ có bản V1 (APP_DIR cố định)
+		// thư mục đích đã được script tạo sẵn (có filesystem rỗng) vẫn phải nhận dữ liệu cũ
+		new File(base, Che779.APP_DIR + "/filesystem/e").mkdirs();
 		File d = Che779.dataDir();
 		boolean ok;
 		if (v2) {

@@ -1,6 +1,7 @@
 package org.microemu.app;
 
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
@@ -177,7 +178,9 @@ public final class DataStore {
 		}
 		legacyChecked = true;
 		try {
-			if (target.exists()) {
+			// dấu hiệu đã chép: tránh chép lại, và vẫn chép được khi thư mục đích đã được script tạo sẵn
+			File marker = new File(target, ".da-chep-tu-che779-cu");
+			if (marker.exists()) {
 				return;
 			}
 			List<String> names = new ArrayList<String>();
@@ -207,6 +210,8 @@ public final class DataStore {
 				copyTree(k, new File(target, n));
 				any = true;
 			}
+			target.mkdirs();
+			new FileOutputStream(marker).close();
 			if (any) {
 				Logger.debug("DataStore", "Đã chép dữ liệu cũ từ " + base + " sang " + target + " (bản cũ được giữ nguyên)");
 			}
@@ -225,7 +230,9 @@ public final class DataStore {
 				}
 			}
 		} else {
-			Files.copy(src.toPath(), dst.toPath(), StandardCopyOption.REPLACE_EXISTING);
+			if (!dst.exists()) { // không đè tệp đã có ở thư mục mới
+				Files.copy(src.toPath(), dst.toPath());
+			}
 		}
 	}
 }
