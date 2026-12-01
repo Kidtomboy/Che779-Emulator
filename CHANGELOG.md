@@ -12,7 +12,7 @@ Chỉ ghi những gì **phiên bản hiện tại** đang làm được. Lịch 
 
 ### Remoter Windows (C#) — chỉ CI biên dịch, chưa chạy thử (`NOT_RUN`)
 - Thanh menu: Tệp (Lưu/Nạp hồ sơ, Khôi phục cấu hình từ sao lưu, Mở thư mục dữ liệu, Thoát), Xem (Giao diện tối, Luôn nằm trên cùng), Trợ giúp (Phiên bản, Mở thư mục dữ liệu).
-- Cột **Ghi chú** cho từng tab (sửa trực tiếp, được lưu trong cấu hình).
+- Cột **Ghi chú** và **Nhóm** cho từng tab (sửa trực tiếp, lưu trong cấu hình); menu **Xem → Tích chọn theo nhóm...** tích chọn cả nhóm.
 - `che779_remoter.ini` có dòng đầu `#che779 schema=2`, ghi qua tệp tạm, sao lưu 5 bản vào `backup\` ở lần lưu đầu mỗi phiên.
 
 ## [1.3.1] — Bản phát hành (chỉ Windows)

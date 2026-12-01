@@ -93,6 +93,7 @@ namespace Che779.Remoter
             row.Tag = t;
             row.Cells[0].Value = true;
             row.Cells[9].Value = "";
+            row.Cells[10].Value = "";
             UpdateRow(row, t);
             UpdatePreview();
             return t;
@@ -788,6 +789,9 @@ namespace Che779.Remoter
             StringBuilder nb = new StringBuilder();
             foreach (EmuTab t in tabs) nb.Append((t.Note ?? "").Replace("\r", " ").Replace("\n", " ")).Append('\n');
             cfg.Set("tabs_notes", B64(nb.ToString()));
+            StringBuilder gb = new StringBuilder();
+            foreach (EmuTab t in tabs) gb.Append((t.Group ?? "").Replace("\r", " ").Replace("\n", " ")).Append('\n');
+            cfg.Set("tabs_groups", B64(gb.ToString()));
         }
 
         private void LoadTabsFromCfg()
@@ -799,6 +803,8 @@ namespace Che779.Remoter
             }
             string[] notes = UnB64(cfg.Get("tabs_notes", "")).Split('\n');
             for (int i = 0; i < tabs.Count && i < notes.Length; i++) SetNote(tabs[i], notes[i]);
+            string[] groups = UnB64(cfg.Get("tabs_groups", "")).Split('\n');
+            for (int i = 0; i < tabs.Count && i < groups.Length; i++) SetGroup(tabs[i], groups[i]);
         }
 
         private void OnSaveProfile(object s, EventArgs e)

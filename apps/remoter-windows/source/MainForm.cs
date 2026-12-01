@@ -381,8 +381,10 @@ namespace Che779.Remoter
             AddCol("Ngủ", 9);
             AddCol("PID", 12);
             AddCol("Ghi chú", 22);
+            AddCol("Nhóm", 10);
             for (int i = 1; i < grid.Columns.Count; i++) grid.Columns[i].ReadOnly = true;
             grid.Columns[9].ReadOnly = false; // cột Ghi chú cho phép sửa trực tiếp
+            grid.Columns[10].ReadOnly = false; // cột Nhóm cho phép sửa trực tiếp
             grid.CellEndEdit += OnNoteEdited;
             grid.CurrentCellDirtyStateChanged += delegate
             {

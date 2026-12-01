@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Windows.Forms;
@@ -32,6 +33,8 @@ namespace Che779.Remoter
             miTop.Click += delegate { chkTop.Checked = !chkTop.Checked; };
             view.DropDownItems.Add(miDark);
             view.DropDownItems.Add(miTop);
+            view.DropDownItems.Add(new ToolStripSeparator());
+            view.DropDownItems.Add(new ToolStripMenuItem("Tích chọn theo nhóm...", null, OnSelectGroup));
             view.DropDownOpening += delegate { miDark.Checked = chkDark.Checked; miTop.Checked = chkTop.Checked; };
 
             ToolStripMenuItem help = new ToolStripMenuItem("Trợ giúp");
@@ -74,11 +77,62 @@ namespace Che779.Remoter
         // ---- ghi chú theo tab
         private void OnNoteEdited(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.ColumnIndex != 9 || e.RowIndex < 0) return;
+            if ((e.ColumnIndex != 9 && e.ColumnIndex != 10) || e.RowIndex < 0) return;
             EmuTab t = grid.Rows[e.RowIndex].Tag as EmuTab;
             if (t == null) return;
-            object v = grid.Rows[e.RowIndex].Cells[9].Value;
-            t.Note = v == null ? "" : v.ToString();
+            object v = grid.Rows[e.RowIndex].Cells[e.ColumnIndex].Value;
+            string text = v == null ? "" : v.ToString();
+            if (e.ColumnIndex == 9) t.Note = text; else t.Group = text.Trim();
+        }
+
+        private void SetGroup(EmuTab t, string group)
+        {
+            t.Group = group ?? "";
+            foreach (DataGridViewRow row in grid.Rows)
+            {
+                if (row.Tag == t) { row.Cells[10].Value = t.Group; break; }
+            }
+        }
+
+        /// <summary>Tích chọn các tab thuộc một nhóm (bỏ chọn các tab còn lại).</summary>
+        private void OnSelectGroup(object s, EventArgs e)
+        {
+            List<string> groups = new List<string>();
+            foreach (EmuTab t in tabs)
+            {
+                if (!string.IsNullOrEmpty(t.Group) && !groups.Contains(t.Group)) groups.Add(t.Group);
+            }
+            if (groups.Count == 0)
+            {
+                MessageBox.Show(this, "Chưa có nhóm nào. Gõ tên nhóm vào cột \"Nhóm\" của từng tab trước.", AppTitle);
+                return;
+            }
+            Form f = new Form();
+            f.Text = "Chọn nhóm";
+            f.FormBorderStyle = FormBorderStyle.FixedDialog;
+            f.StartPosition = FormStartPosition.CenterParent;
+            f.MaximizeBox = false;
+            f.MinimizeBox = false;
+            f.ClientSize = new System.Drawing.Size(280, 90);
+            ComboBox cb = new ComboBox();
+            cb.DropDownStyle = ComboBoxStyle.DropDownList;
+            cb.Items.AddRange(groups.ToArray());
+            cb.SelectedIndex = 0;
+            cb.SetBounds(12, 12, 256, 24);
+            Button ok = new Button();
+            ok.Text = "Chọn";
+            ok.DialogResult = DialogResult.OK;
+            ok.SetBounds(188, 50, 80, 28);
+            f.Controls.Add(cb);
+            f.Controls.Add(ok);
+            f.AcceptButton = ok;
+            if (f.ShowDialog(this) != DialogResult.OK) return;
+            string g = cb.SelectedItem.ToString();
+            foreach (DataGridViewRow row in grid.Rows)
+            {
+                EmuTab t = row.Tag as EmuTab;
+                if (t != null) row.Cells[0].Value = (t.Group == g);
+            }
         }
 
         private void SetNote(EmuTab t, string note)

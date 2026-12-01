@@ -19,6 +19,8 @@ namespace Che779.Remoter
         public int Restarts;
         /// <summary>Ghi chú của người dùng cho tab (lưu trong cấu hình).</summary>
         public string Note = "";
+        /// <summary>Nhóm do người dùng đặt (để tích chọn cả nhóm).</summary>
+        public string Group = "";
 
         // do CPU / RAM
         public TimeSpan LastCpu;
