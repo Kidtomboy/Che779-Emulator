@@ -687,6 +687,10 @@ public class Main extends JFrame {
 			BufferedImage img = graphicsSurface.getImage();
 			BufferedImage scaledImg = new BufferedImage(img.getWidth() * scale, img.getHeight() * scale, img.getType());
 			Graphics2D imgGraphics = scaledImg.createGraphics();
+			if (Che779.getInterp() == 1) {
+				imgGraphics.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,
+						java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+			}
 			imgGraphics.scale(scale, scale);
 			imgGraphics.drawImage(img, 0, 0, null);
 			
@@ -946,6 +950,31 @@ public class Main extends JFrame {
 		});
 		menuOptions.add(menuShowMouseCoordinates);
 
+		// hiển thị (từ 1.4.0): hộp thoại, toàn màn hình, luôn trên cùng
+		menuOptions.addSeparator();
+		JMenuItem miDisplay = new JMenuItem("Hiển thị...");
+		miDisplay.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent event) {
+				new DisplayDialog(Main.this).setVisible(true);
+			}
+		});
+		menuOptions.add(miDisplay);
+		miFullscreen = new JCheckBoxMenuItem("Toàn màn hình");
+		miFullscreen.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F11, 0));
+		miFullscreen.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent event) {
+				setFullscreen(miFullscreen.isSelected());
+			}
+		});
+		menuOptions.add(miFullscreen);
+		miOnTop = new JCheckBoxMenuItem("Luôn nằm trên cùng", Che779.getOnTop() == 1);
+		miOnTop.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent event) {
+				setOnTop(miOnTop.isSelected());
+			}
+		});
+		menuOptions.add(miOnTop);
+
 		JMenu menuHelp = new JMenu("Help");
 		JMenuItem menuAbout = new JMenuItem("About");
 		menuAbout.addActionListener(menuAboutListener);
@@ -984,6 +1013,9 @@ public class Main extends JFrame {
 		ProxyManager.initOverrideFromProperty();
 		Servers.initAsync();
 		startTicker();
+		if (Che779.getOnTop() == 1) {
+			setAlwaysOnTop(true);
+		}
 		Logger.setLocationEnabled(Config.isLogConsoleLocationEnabled());
 
 		Rectangle window = Config.getWindow("main", new Rectangle(0, 0, 160, 120));
@@ -1290,10 +1322,98 @@ public class Main extends JFrame {
 				refreshStatusBar();
 			}
 		}, false));
+		m.addSeparator();
+		String[] heapNames = new String[Che779.HEAP_STEPS.length];
+		int heapSel = 0;
+		for (int i = 0; i < heapNames.length; i++) {
+			heapNames[i] = Che779.HEAP_STEPS[i] == 0 ? "Tắt" : Che779.HEAP_STEPS[i] + "%";
+			if (Che779.HEAP_STEPS[i] == Che779.getHeapPct()) {
+				heapSel = i;
+			}
+		}
+		m.add(radioMenu("Tự dọn khi HEAP vượt ngưỡng", heapNames, heapSel, new IntSetter() {
+			public void set(int v) {
+				Che779.setHeapPct(Che779.HEAP_STEPS[v]);
+			}
+		}, false));
+		JMenuItem ramcpu = new JMenuItem("Xem RAM / CPU...");
+		ramcpu.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				showRamCpu();
+			}
+		});
+		m.add(ramcpu);
 		return m;
 	}
 
 	private JCheckBoxMenuItem sleepMenuItem;
+	private JCheckBoxMenuItem miFullscreen, miOnTop;
+	private boolean fullscreen = false;
+	private long lastHeapClean = 0;
+
+	/** Toàn màn hình: bỏ viền cửa sổ + phóng tối đa; thanh menu vẫn hiện. */
+	void setFullscreen(boolean on) {
+		if (on == fullscreen) {
+			return;
+		}
+		fullscreen = on;
+		if (miFullscreen != null) {
+			miFullscreen.setSelected(on);
+		}
+		boolean vis = isVisible();
+		dispose();
+		setUndecorated(on);
+		setExtendedState(on ? java.awt.Frame.MAXIMIZED_BOTH : java.awt.Frame.NORMAL);
+		if (vis) {
+			setVisible(true);
+		}
+	}
+
+	void setOnTop(boolean on) {
+		Che779.setOnTop(on ? 1 : 0);
+		setAlwaysOnTop(on);
+		if (miOnTop != null) {
+			miOnTop.setSelected(on);
+		}
+	}
+
+	/** Đặt mức phóng cửa sổ Scaled display (1 = đóng, 2..4 = mở), dùng chung với menu Options. */
+	void applyZoom(int n) {
+		for (int i = 0; i < zoomLevels.length; i++) {
+			boolean want = n == i + 2;
+			if (zoomLevels[i].isSelected() != want) {
+				zoomLevels[i].doClick();
+			}
+		}
+	}
+
+	int currentZoom() {
+		for (int i = 0; i < zoomLevels.length; i++) {
+			if (zoomLevels[i].isSelected()) {
+				return i + 2;
+			}
+		}
+		return 1;
+	}
+
+	/** Hộp thoại xem RAM/CPU của tiến trình emulator. */
+	private void showRamCpu() {
+		Runtime rt = Runtime.getRuntime();
+		long used = (rt.totalMemory() - rt.freeMemory()) >> 20;
+		String cpu = "không rõ";
+		try {
+			java.lang.management.OperatingSystemMXBean os = java.lang.management.ManagementFactory.getOperatingSystemMXBean();
+			if (os instanceof com.sun.management.OperatingSystemMXBean) {
+				double l = ((com.sun.management.OperatingSystemMXBean) os).getProcessCpuLoad();
+				if (l >= 0) {
+					cpu = Math.round(l * 100) + "%";
+				}
+			}
+		} catch (Throwable t) {
+		}
+		JOptionPane.showMessageDialog(this, "HEAP đang dùng: " + used + " / " + (rt.maxMemory() >> 20) + " MB\n"
+				+ "CPU của tiến trình: " + cpu + "\nSố luồng: " + Thread.activeCount(), "RAM / CPU", JOptionPane.INFORMATION_MESSAGE);
+	}
 
 	/** Dat/tat Sleep tu ben ngoai (IPC) va cap nhat o chon trong menu. */
 	public static void setSleepFromOutside(final boolean on) {
@@ -1331,6 +1451,16 @@ public class Main extends JFrame {
 				if (now != lastSleepState) {
 					lastSleepState = now;
 					forceRepaint();
+				}
+				int hp = Che779.getHeapPct();
+				if (hp > 0) {
+					Runtime rt = Runtime.getRuntime();
+					long used = rt.totalMemory() - rt.freeMemory();
+					long t = System.currentTimeMillis();
+					if (used * 100L / rt.maxMemory() >= hp && t - lastHeapClean >= 30000L) {
+						lastHeapClean = t;
+						com.che779.emu.CleanRam.run();
+					}
 				}
 				if (Che779.autoSleepMillis() != Long.MAX_VALUE || now) {
 					refreshStatusBar();

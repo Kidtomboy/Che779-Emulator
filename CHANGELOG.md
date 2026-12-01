@@ -5,6 +5,7 @@ Chỉ ghi những gì **phiên bản hiện tại** đang làm được. Lịch 
 ## [1.4.0] — đang phát triển (chưa phát hành, chưa chạy thử trên Windows: `NOT_RUN`)
 
 ### Emulator (Java) — `BUILD_VERIFIED` + kiểm thử tự động trên Linux
+- Menu **Options**: **Hiển thị...** (hộp thoại: mức phóng x1–x4 của cửa sổ Scaled display, nội suy Gần nhất/Mượt, luôn trên cùng, toàn màn hình, Khôi phục mặc định), **Toàn màn hình (F11)**, **Luôn nằm trên cùng**. Mặc định giữ đúng cách cũ (Gần nhất). Menu **Che779**: **Tự dọn khi HEAP vượt ngưỡng** (Tắt/70/80/90%), **Xem RAM / CPU**. Chưa có giao diện Tối/Sáng cho Emulator V1 (khung MicroEmulator cũ).
 - Menu **File**: Xuất/Nhập bộ dữ liệu (.zip; mật khẩu proxy mã hóa lại bằng cụm mật khẩu, để trống = không xuất), Khôi phục từ sao lưu, Mở thư mục dữ liệu. Menu **Help**: Mở thư mục dữ liệu, Xuất báo cáo lỗi (không chứa proxy).
 - `proxies.txt` có dòng đầu `#che779 schema=2`; mật khẩu proxy mã hóa AES-GCM (khóa ngẫu nhiên trong `.key`); tệp cũ tự chuyển đổi khi mở.
 - `che779.xml` và `proxies.txt` ghi nguyên tử; lần ghi đầu mỗi phiên sao lưu bản cũ vào `backup/<ngày-giờ>/` (giữ 5 bản).

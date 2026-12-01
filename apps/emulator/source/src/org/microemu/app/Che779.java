@@ -87,6 +87,35 @@ public final class Che779 {
 		setInt("fps", v);
 	}
 
+	/** Nội suy khi phóng (cửa sổ Scaled display): 0 Gần nhất (như cũ), 1 Mượt. */
+	public static int getInterp() {
+		return getInt("interp", 0, 1);
+	}
+
+	public static void setInterp(int v) {
+		setInt("interp", v);
+	}
+
+	/** Tự dọn RAM khi HEAP vượt ngưỡng (%), 0 = tắt. */
+	public static final int[] HEAP_STEPS = { 0, 70, 80, 90 };
+
+	public static int getHeapPct() {
+		return getInt("heappct", 0, 100);
+	}
+
+	public static void setHeapPct(int v) {
+		setInt("heappct", v);
+	}
+
+	/** Luôn nằm trên cùng (0/1). */
+	public static int getOnTop() {
+		return getInt("ontop", 0, 1);
+	}
+
+	public static void setOnTop(int v) {
+		setInt("ontop", v);
+	}
+
 	public static int getGfx() {
 		return getInt("gfx", 0, GFX_NAMES.length - 1);
 	}
