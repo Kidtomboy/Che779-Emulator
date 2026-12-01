@@ -151,6 +151,7 @@ namespace Che779.Remoter
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 316f));
             Controls.Add(root);
+            BuildMenu(); // thêm SAU root để thanh menu được dock trước (root chiếm phần còn lại)
 
             // ------------------------------------------------ cot chinh: 1, 2, 3, 4
             TableLayoutPanel main = new TableLayoutPanel();
@@ -379,7 +380,10 @@ namespace Che779.Remoter
             AddCol("RAM", 12);
             AddCol("Ngủ", 9);
             AddCol("PID", 12);
+            AddCol("Ghi chú", 22);
             for (int i = 1; i < grid.Columns.Count; i++) grid.Columns[i].ReadOnly = true;
+            grid.Columns[9].ReadOnly = false; // cột Ghi chú cho phép sửa trực tiếp
+            grid.CellEndEdit += OnNoteEdited;
             grid.CurrentCellDirtyStateChanged += delegate
             {
                 if (grid.IsCurrentCellDirty) grid.CommitEdit(DataGridViewDataErrorContexts.Commit);

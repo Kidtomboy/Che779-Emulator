@@ -123,6 +123,8 @@ Dùng Linux? Xem [Che779-Linux](https://github.com/Kidtomboy/Che779-Linux).
 |---|---|
 | Dữ liệu Emulator (cấu hình, proxy, máy chủ, RMS) | `%APPDATA%\Che779\Che779-Emulator` |
 | Cấu hình Remoter | `%APPDATA%\Che779\Che779-Remoter` |
+| Sao lưu tự động (5 bản gần nhất) | thư mục `backup\` trong hai thư mục trên; khôi phục bằng menu **File → Khôi phục từ sao lưu** (Emulator) hoặc **Tệp → Khôi phục cấu hình từ sao lưu** (Remoter) |
+| Xuất/nhập bộ dữ liệu | Emulator: menu **File → Xuất/Nhập bộ dữ liệu (.zip)**; mật khẩu proxy được mã hóa lại bằng cụm mật khẩu bạn nhập |
 
 Dữ liệu **không** ghi vào thư mục bạn giải nén, nên cập nhật bản mới không mất dữ liệu. Cần JNA cho Clean RAM sâu hơn? Đặt `jna.jar` vào `lib/` cạnh `Che779_Emulator.jar` (tùy chọn).
 

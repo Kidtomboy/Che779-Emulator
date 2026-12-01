@@ -47,10 +47,19 @@ public final class ProxyManager {
 		}
 		try {
 			BufferedReader r = new BufferedReader(new InputStreamReader(new FileInputStream(f), "UTF-8"));
+			boolean legacy = false;
 			try {
 				List<Proxy> tmp = new ArrayList<Proxy>();
 				String line;
+				boolean first = true;
 				while ((line = r.readLine()) != null) {
+					if (first) {
+						first = false;
+						legacy = !DataStore.isCurrent(line);
+					}
+					if (line.startsWith("#")) {
+						continue;
+					}
 					String[] p = line.split("\\|", -1);
 					if (p.length >= 5) {
 						Proxy x = new Proxy();
@@ -61,7 +70,8 @@ public final class ProxyManager {
 							continue;
 						}
 						x.user = p[2];
-						x.pass = p[3];
+						// bản cũ lưu mật khẩu thô; bản mới lưu "enc1:..." (Secret.dec chấp nhận cả hai)
+						x.pass = Secret.dec(p[3]);
 						x.type = p[4];
 						tmp.add(x);
 					}
@@ -72,6 +82,10 @@ public final class ProxyManager {
 				}
 			} finally {
 				r.close();
+			}
+			if (legacy) {
+				// chuyển đổi định dạng cũ (trước 1.4.0): sao lưu bản cũ rồi ghi lại có tiêu đề + mật khẩu mã hóa
+				save();
 			}
 		} catch (IOException e) {
 			// bo qua
@@ -84,20 +98,15 @@ public final class ProxyManager {
 			return;
 		}
 		try {
-			f.getParentFile().mkdirs();
 			StringBuilder sb = new StringBuilder();
+			sb.append(DataStore.HEADER).append('\n');
 			synchronized (list) {
 				for (Proxy x : list) {
-					sb.append(x.host).append('|').append(x.port).append('|').append(x.user).append('|').append(x.pass)
-							.append('|').append(x.type).append('\n');
+					sb.append(x.host).append('|').append(x.port).append('|').append(x.user).append('|')
+							.append(Secret.enc(x.pass)).append('|').append(x.type).append('\n');
 				}
 			}
-			OutputStream o = new FileOutputStream(f);
-			try {
-				o.write(sb.toString().getBytes("UTF-8"));
-			} finally {
-				o.close();
-			}
+			DataStore.writeAtomic(f, sb.toString());
 		} catch (IOException e) {
 			// bo qua
 		}

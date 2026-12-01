@@ -3,16 +3,16 @@ using System.IO;
 using System.Reflection;
 
 [assembly: AssemblyTitle("Che779 Remoter")]
-[assembly: AssemblyVersion("1.3.1.0")]
-[assembly: AssemblyFileVersion("1.3.1.0")]
-[assembly: AssemblyInformationalVersion("1.3.1")]
+[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyFileVersion("1.4.0.0")]
+[assembly: AssemblyInformationalVersion("1.4.0")]
 
 namespace Che779.Remoter
 {
     /// <summary>Phien ban + thu muc du lieu (%APPDATA%\\Che779\\...). Khong luu gi canh file exe.</summary>
     internal static class AppInfo
     {
-        public const string Version = "1.3.1";
+        public const string Version = "1.4.0";
 
         public static readonly string Root = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Che779");

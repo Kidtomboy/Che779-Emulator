@@ -2,6 +2,19 @@
 
 Chỉ ghi những gì **phiên bản hiện tại** đang làm được. Lịch sử các bản trước không còn được lưu ở đây.
 
+## [1.4.0] — đang phát triển (chưa phát hành, chưa chạy thử trên Windows: `NOT_RUN`)
+
+### Emulator (Java) — `BUILD_VERIFIED` + kiểm thử tự động trên Linux
+- Menu **File**: Xuất/Nhập bộ dữ liệu (.zip; mật khẩu proxy mã hóa lại bằng cụm mật khẩu, để trống = không xuất), Khôi phục từ sao lưu, Mở thư mục dữ liệu. Menu **Help**: Mở thư mục dữ liệu, Xuất báo cáo lỗi (không chứa proxy).
+- `proxies.txt` có dòng đầu `#che779 schema=2`; mật khẩu proxy mã hóa AES-GCM (khóa ngẫu nhiên trong `.key`); tệp cũ tự chuyển đổi khi mở.
+- `che779.xml` và `proxies.txt` ghi nguyên tử; lần ghi đầu mỗi phiên sao lưu bản cũ vào `backup/<ngày-giờ>/` (giữ 5 bản).
+- Linux/Termux: thư mục riêng `~/.che779/Che779-Emulator`; dữ liệu cũ ở `~/.che779` được **chép** sang (không xóa bản cũ).
+
+### Remoter Windows (C#) — chỉ CI biên dịch, chưa chạy thử (`NOT_RUN`)
+- Thanh menu: Tệp (Lưu/Nạp hồ sơ, Khôi phục cấu hình từ sao lưu, Mở thư mục dữ liệu, Thoát), Xem (Giao diện tối, Luôn nằm trên cùng), Trợ giúp (Phiên bản, Mở thư mục dữ liệu).
+- Cột **Ghi chú** cho từng tab (sửa trực tiếp, được lưu trong cấu hình).
+- `che779_remoter.ini` có dòng đầu `#che779 schema=2`, ghi qua tệp tạm, sao lưu 5 bản vào `backup\` ở lần lưu đầu mỗi phiên.
+
 ## [1.3.1] — Bản phát hành (chỉ Windows)
 
 - **Nhật ký build:** CI đăng log mỗi lần push main lên Release `buildlog`; Phát hành kiểm tra thẻ khớp `VERSION`.

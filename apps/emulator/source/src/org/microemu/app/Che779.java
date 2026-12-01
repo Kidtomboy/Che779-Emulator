@@ -8,8 +8,10 @@ import nanoxml.XMLElement;
 
 public final class Che779 {
 	public static final String NAME = "Che779 Emulator";
+	/** Ten thu muc con trong %APPDATA%\Che779 va ~/.che779 (rieng cho ban nay). */
+	public static final String APP_DIR = "Che779-Emulator";
 	/** Phien ban (ban custom). Hien trong About, log, IPC status va Remoter. */
-	public static final String VERSION = "1.3.1";
+	public static final String VERSION = "1.4.0";
 
 	/**
 	 * Thu muc du lieu: -Dche779.data=... (Remoter truyen vao) > %APPDATA%\Che779\Che779-Emulator > ~/.che779
@@ -22,9 +24,13 @@ public final class Che779 {
 			}
 			String appdata = System.getenv("APPDATA");
 			if (appdata != null && appdata.length() > 0) {
-				return new java.io.File(new java.io.File(appdata, "Che779"), "Che779-Emulator");
+				return new java.io.File(new java.io.File(appdata, "Che779"), APP_DIR);
 			}
-			return new java.io.File(System.getProperty("user.home"), ".che779");
+			// Linux/Termux: mỗi bản một thư mục riêng ~/.che779/<APP_DIR> (từ 1.4.0); lần đầu chép dữ liệu cũ sang
+			java.io.File base = new java.io.File(System.getProperty("user.home"), ".che779");
+			java.io.File dir = new java.io.File(base, APP_DIR);
+			DataStore.migrateLegacyLinux(base, dir, false);
+			return dir;
 		} catch (SecurityException e) {
 			return null;
 		}

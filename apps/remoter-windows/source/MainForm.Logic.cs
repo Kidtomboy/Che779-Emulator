@@ -92,6 +92,7 @@ namespace Che779.Remoter
             DataGridViewRow row = grid.Rows[r];
             row.Tag = t;
             row.Cells[0].Value = true;
+            row.Cells[9].Value = "";
             UpdateRow(row, t);
             UpdatePreview();
             return t;
@@ -784,6 +785,9 @@ namespace Che779.Remoter
             StringBuilder sb = new StringBuilder();
             foreach (EmuTab t in tabs) sb.Append(t.GamePath).Append('\n');
             cfg.Set("tabs_games", B64(sb.ToString()));
+            StringBuilder nb = new StringBuilder();
+            foreach (EmuTab t in tabs) nb.Append((t.Note ?? "").Replace("\r", " ").Replace("\n", " ")).Append('\n');
+            cfg.Set("tabs_notes", B64(nb.ToString()));
         }
 
         private void LoadTabsFromCfg()
@@ -793,6 +797,8 @@ namespace Che779.Remoter
                 string g = line.Trim();
                 if (g.Length > 0) AddTab(g);
             }
+            string[] notes = UnB64(cfg.Get("tabs_notes", "")).Split('\n');
+            for (int i = 0; i < tabs.Count && i < notes.Length; i++) SetNote(tabs[i], notes[i]);
         }
 
         private void OnSaveProfile(object s, EventArgs e)

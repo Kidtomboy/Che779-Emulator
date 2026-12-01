@@ -170,15 +170,13 @@ public class Config {
 		File configFile = new File(getConfigPath(), "che779.xml");
 
 		getConfigPath().mkdirs();
-		FileWriter fw = null;
 		try {
-			fw = new FileWriter(configFile);
-			configXml.write(fw);
-			fw.close();
+			// ghi nguyên tử + sao lưu bản cũ một lần mỗi phiên (DataStore)
+			java.io.StringWriter sw = new java.io.StringWriter();
+			configXml.write(sw);
+			DataStore.writeAtomic(configFile, sw.toString());
 		} catch (IOException ex) {
 			Logger.error(ex);
-		} finally {
-			IOUtils.closeQuietly(fw);
 		}
 	}
 

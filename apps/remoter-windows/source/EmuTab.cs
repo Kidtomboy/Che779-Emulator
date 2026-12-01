@@ -17,6 +17,8 @@ namespace Che779.Remoter
         public int SavedX, SavedY, SavedW, SavedH;
         public volatile bool StopRequested;
         public int Restarts;
+        /// <summary>Ghi chú của người dùng cho tab (lưu trong cấu hình).</summary>
+        public string Note = "";
 
         // do CPU / RAM
         public TimeSpan LastCpu;

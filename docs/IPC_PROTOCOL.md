@@ -1,4 +1,4 @@
-# IPC Protocol — hiện trạng 1.3.1
+# IPC Protocol — hiện trạng 1.4.0
 
 ## Transport
 

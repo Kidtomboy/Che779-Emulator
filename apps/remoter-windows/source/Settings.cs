@@ -31,6 +31,7 @@ namespace Che779.Remoter
                 if (!File.Exists(file)) return;
                 foreach (string line in File.ReadAllLines(file))
                 {
+                    if (line.StartsWith("#")) continue; // dòng tiêu đề/ghi chú (schema)
                     int i = line.IndexOf('=');
                     if (i <= 0) continue;
                     map[line.Substring(0, i).Trim()] = line.Substring(i + 1);
@@ -39,6 +40,8 @@ namespace Che779.Remoter
             catch (Exception) { }
         }
 
+        private bool backedUpThisRun;
+
         public void SaveTo(string file)
         {
             try
@@ -46,10 +49,55 @@ namespace Che779.Remoter
                 string dir = Path.GetDirectoryName(file);
                 if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
                 List<string> lines = new List<string>();
+                lines.Add("#che779 schema=2");
                 foreach (KeyValuePair<string, string> kv in map) lines.Add(kv.Key + "=" + kv.Value);
-                File.WriteAllLines(file, lines.ToArray());
+                // sao lưu bản cũ một lần mỗi phiên (chỉ với tệp cấu hình mặc định), rồi ghi qua tệp tạm
+                if (file == path && !backedUpThisRun && File.Exists(file))
+                {
+                    backedUpThisRun = true;
+                    BackupCurrent(file);
+                }
+                string tmp = file + ".tmp";
+                File.WriteAllLines(tmp, lines.ToArray());
+                if (File.Exists(file)) File.Replace(tmp, file, null);
+                else File.Move(tmp, file);
             }
             catch (Exception) { }
+        }
+
+        public const int KeepBackups = 5;
+
+        public static string BackupDir { get { return Path.Combine(AppInfo.RemoterDir, "backup"); } }
+
+        private static void BackupCurrent(string file)
+        {
+            try
+            {
+                string d = Path.Combine(BackupDir, DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+                Directory.CreateDirectory(d);
+                File.Copy(file, Path.Combine(d, Path.GetFileName(file)), true);
+                string[] all = Directory.GetDirectories(BackupDir);
+                Array.Sort(all, StringComparer.Ordinal);
+                for (int i = 0; i < all.Length - KeepBackups; i++)
+                {
+                    try { Directory.Delete(all[i], true); } catch (Exception) { }
+                }
+            }
+            catch (Exception) { }
+        }
+
+        /// <summary>Danh sách bản sao lưu cấu hình (mới nhất trước).</summary>
+        public static List<string> ListBackups()
+        {
+            List<string> r = new List<string>();
+            try
+            {
+                if (Directory.Exists(BackupDir)) r.AddRange(Directory.GetDirectories(BackupDir));
+                r.Sort(StringComparer.Ordinal);
+                r.Reverse();
+            }
+            catch (Exception) { }
+            return r;
         }
 
         public string Get(string key, string def)

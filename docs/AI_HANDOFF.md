@@ -16,7 +16,7 @@
 
 - Một repository gồm hai app phối hợp: Che779 Emulator V1 (Java) và Che779 Remoter (C# WinForms).
 - Emulator mỗi game một JVM riêng; Remoter quản lý process và điều khiển qua TCP loopback JSON Lines.
-- Baseline app version: `1.3.1`.
+- Baseline app version: `1.4.0`.
 - Emulator source: `apps/emulator/source/`.
 - Remoter source: `apps/remoter-windows/source/`.
 - IPC contract: `docs/IPC_PROTOCOL.md`.
@@ -78,7 +78,7 @@ Darling đã rà soát source và tài liệu ở revision hiện tại. Danh s�
 ## Đối chiếu version — 2026-11-23 (đồng bộ theo yêu cầu Cherry)
 | Nguồn | Giá trị |
 |---|---|
-| `VERSION` / `PROJECT_STATE.md` / `AppInfo.cs` / `build_emulator.bat` | 1.3.1 (nguồn; chưa có tag/Release `v1.3.1`, Cherry tạo tag) |
+| `VERSION` / `PROJECT_STATE.md` / `AppInfo.cs` / `build_emulator.bat` | 1.4.0 (nguồn, đang phát triển; Cherry tạo tag v1.4.0) |
 | HEAD `main` | `7dbe80855b8a507e295ff7c7ae68f3ac7e5ef3ca` |
 | Tag | `v1.3.0` → `d0c8ba5`; `v1.2.0` → `ac7a81d` |
 | Release | Release `v1.3.0`, `v1.2.0` (target `main`); Release `v1.3.1` chưa có |

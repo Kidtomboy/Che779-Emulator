@@ -854,6 +854,43 @@ public class Main extends JFrame {
 
 		menuFile.addSeparator();
 
+		// công cụ dữ liệu (từ 1.4.0)
+		JMenuItem miExport = new JMenuItem("Xuất bộ dữ liệu (.zip)...");
+		miExport.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent event) {
+				Config.saveConfig();
+				DataTools.exportBundle(Main.this);
+			}
+		});
+		menuFile.add(miExport);
+		JMenuItem miImport = new JMenuItem("Nhập bộ dữ liệu (.zip)...");
+		miImport.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent event) {
+				if (DataTools.importBundle(Main.this)) {
+					DataTools.exitNow();
+				}
+			}
+		});
+		menuFile.add(miImport);
+		JMenuItem miRestore = new JMenuItem("Khôi phục từ sao lưu...");
+		miRestore.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent event) {
+				if (DataTools.restoreBackup(Main.this)) {
+					DataTools.exitNow();
+				}
+			}
+		});
+		menuFile.add(miRestore);
+		JMenuItem miOpenData = new JMenuItem("Mở thư mục dữ liệu");
+		miOpenData.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent event) {
+				DataTools.openDataDir(Main.this);
+			}
+		});
+		menuFile.add(miOpenData);
+
+		menuFile.addSeparator();
+
 		JMenuItem menuItem = new JMenuItem("Exit");
 		menuItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Q, ActionEvent.CTRL_MASK));
 		menuItem.addActionListener(menuExitListener);
@@ -913,6 +950,21 @@ public class Main extends JFrame {
 		JMenuItem menuAbout = new JMenuItem("About");
 		menuAbout.addActionListener(menuAboutListener);
 		menuHelp.add(menuAbout);
+		menuHelp.addSeparator();
+		JMenuItem miHelpData = new JMenuItem("Mở thư mục dữ liệu");
+		miHelpData.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent event) {
+				DataTools.openDataDir(Main.this);
+			}
+		});
+		menuHelp.add(miHelpData);
+		JMenuItem miReport = new JMenuItem("Xuất báo cáo lỗi (.zip)...");
+		miReport.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent event) {
+				DataTools.exportReport(Main.this);
+			}
+		});
+		menuHelp.add(miReport);
 
 		menuBar.add(menuFile);
 		menuBar.add(menuOptions);
