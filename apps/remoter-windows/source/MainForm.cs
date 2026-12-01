@@ -44,12 +44,16 @@ namespace Che779.Remoter
         private readonly List<Button> dangerButtons = new List<Button>();
         private readonly List<CardPanel> cards = new List<CardPanel>();
         private KeypadForm keypad;
+        // bố cục: 0 Cổ điển, 1 Mới (thanh điều hướng trái); lưu trong ini (layout)
+        private int layoutMode = 1;
+        private CardPanel card1, card2, card3, card4, card5, card6, card7;
 
         private static readonly Font BtnFont = new Font("Segoe UI Emoji", 9f);
 
         public MainForm()
         {
             cfg.Load();
+            layoutMode = cfg.GetInt("layout", 1) == 0 ? 0 : 1;
             Text = AppTitle;
             Font = new Font("Segoe UI", 9f);
             MinimumSize = new Size(1240, 760);
@@ -67,7 +71,7 @@ namespace Che779.Remoter
 
             uiTimer = new System.Windows.Forms.Timer();
             uiTimer.Interval = 1000;
-            uiTimer.Tick += delegate { RefreshGrid(); TickExtras(); };
+            uiTimer.Tick += delegate { RefreshGrid(); TickExtras(); if (txtSearch != null && txtSearch.Text.Length > 0) ApplySearch(); };
             uiTimer.Start();
 
             FormClosing += HandleClosing;
@@ -143,44 +147,17 @@ namespace Che779.Remoter
         // =====================================================================  UI
         private void BuildUi()
         {
-            TableLayoutPanel root = new TableLayoutPanel();
-            root.Dock = DockStyle.Fill;
-            root.ColumnCount = 2;
-            root.RowCount = 1;
-            root.Padding = new Padding(14, 14, 14, 4);
-            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 316f));
-            Controls.Add(root);
+            // tạo các thẻ một lần; bố cục (Cổ điển/Mới) chỉ sắp xếp lại chúng, nên mọi chức năng dùng chung
+            card1 = BuildCard1();
+            card2 = BuildCard2();
+            card3 = BuildCard3();
+            card4 = BuildCard4();
+            card5 = BuildCard5();
+            card6 = BuildCard6();
+            card7 = BuildCard7();
+            grid.CellFormatting += OnGridFormatting;
+            ApplyLayout();
             BuildMenu(); // thêm SAU root để thanh menu được dock trước (root chiếm phần còn lại)
-
-            // ------------------------------------------------ cot chinh: 1, 2, 3, 4
-            TableLayoutPanel main = new TableLayoutPanel();
-            main.Dock = DockStyle.Fill;
-            main.ColumnCount = 1;
-            main.RowCount = 4;
-            main.Margin = new Padding(0, 0, 12, 0);
-            main.RowStyles.Add(new RowStyle(SizeType.Absolute, 168f));
-            main.RowStyles.Add(new RowStyle(SizeType.Absolute, 172f));
-            main.RowStyles.Add(new RowStyle(SizeType.Absolute, 158f));
-            main.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
-            root.Controls.Add(main, 0, 0);
-
-            main.Controls.Add(BuildCard1(), 0, 0);
-            main.Controls.Add(BuildCard2(), 0, 1);
-            main.Controls.Add(BuildCard3(), 0, 2);
-            main.Controls.Add(BuildCard4(), 0, 3);
-
-            // ------------------------------------------------ cot ben: 5, 6
-            TableLayoutPanel side = new TableLayoutPanel();
-            side.Dock = DockStyle.Fill;
-            side.ColumnCount = 1;
-            side.RowCount = 2;
-            side.Margin = new Padding(0);
-            side.RowStyles.Add(new RowStyle(SizeType.Absolute, 340f));
-            side.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
-            root.Controls.Add(side, 1, 0);
-            side.Controls.Add(BuildCard5(), 0, 0);
-            side.Controls.Add(BuildCard6(), 0, 1);
         }
 
         // ---------------- (1) Emulator, Game, Java
@@ -617,6 +594,7 @@ namespace Che779.Remoter
             preview.RunTextColor = theme.AccentText;
 
             if (keypad != null) StyleExternal(keypad);
+            UpdateNavStyle();
             Invalidate(true);
         }
 
@@ -763,6 +741,7 @@ namespace Che779.Remoter
             cfg.SetBool("autostart", chkAutoStart.Checked);
             cfg.SetBool("top", chkTop.Checked);
             cfg.SetInt("timermin", (int)numTimer.Value);
+            cfg.SetInt("layout", layoutMode);
             SaveSyncExtras();
             SaveMacroToCfg();
             SaveTabsToCfg();

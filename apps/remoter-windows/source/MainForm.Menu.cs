@@ -34,8 +34,19 @@ namespace Che779.Remoter
             view.DropDownItems.Add(miDark);
             view.DropDownItems.Add(miTop);
             view.DropDownItems.Add(new ToolStripSeparator());
+            miLayNew = new ToolStripMenuItem("Bố cục Mới (thanh điều hướng trái)");
+            miLayNew.Click += delegate { SetLayout(1); };
+            miLayOld = new ToolStripMenuItem("Bố cục Cổ điển");
+            miLayOld.Click += delegate { SetLayout(0); };
+            view.DropDownItems.Add(miLayNew);
+            view.DropDownItems.Add(miLayOld);
+            view.DropDownItems.Add(new ToolStripSeparator());
             view.DropDownItems.Add(new ToolStripMenuItem("Tích chọn theo nhóm...", null, OnSelectGroup));
-            view.DropDownOpening += delegate { miDark.Checked = chkDark.Checked; miTop.Checked = chkTop.Checked; };
+            view.DropDownOpening += delegate
+            {
+                miDark.Checked = chkDark.Checked; miTop.Checked = chkTop.Checked;
+                miLayNew.Checked = layoutMode == 1; miLayOld.Checked = layoutMode == 0;
+            };
 
             ToolStripMenuItem help = new ToolStripMenuItem("Trợ giúp");
             help.DropDownItems.Add(new ToolStripMenuItem("Phiên bản...", null, OnShowVersions));

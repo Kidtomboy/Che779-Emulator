@@ -14,6 +14,8 @@ Chỉ ghi những gì **phiên bản hiện tại** đang làm được. Lịch 
 ### Remoter Windows (C#) — chỉ CI biên dịch, chưa chạy thử (`NOT_RUN`)
 - Thanh menu: Tệp (Lưu/Nạp hồ sơ, Khôi phục cấu hình từ sao lưu, Mở thư mục dữ liệu, Thoát), Xem (Giao diện tối, Luôn nằm trên cùng), Trợ giúp (Phiên bản, Mở thư mục dữ liệu).
 - Cột **Ghi chú** và **Nhóm** cho từng tab (sửa trực tiếp, lưu trong cấu hình); menu **Xem → Tích chọn theo nhóm...** tích chọn cả nhóm.
+- **Bố cục Mới** (mặc định) và **Bố cục Cổ điển** (như 1.3.1), đổi ở **Xem → Bố cục**, lưu trong ini (`layout`). Bố cục Mới: thanh điều hướng trái (Cửa sổ / Cài đặt, Tối/Sáng, Phiên bản), thanh công cụ có ô **Tìm tab** (lọc theo tên, game, ghi chú, nhóm, trạng thái), trạng thái dạng chip màu, màu nhóm theo tên nhóm, panel phải (đồng bộ & bàn phím, tiện ích) và thẻ **Trung tâm sự kiện** (ghi Bắt đầu/Dừng/Đóng hết/Ngủ/Thức/Dọn RAM/tab thoát). Hai bố cục dùng chung điều khiển nên Macro, hẹn giờ, hồ sơ, bàn phím đầy đủ… giữ nguyên.
+- Chưa làm: phím nóng toàn cục, đồng bộ theo nhóm màu, nút Treo→khởi động lại.
 - `che779_remoter.ini` có dòng đầu `#che779 schema=2`, ghi qua tệp tạm, sao lưu 5 bản vào `backup\` ở lần lưu đầu mỗi phiên.
 
 ## [1.3.1] — Bản phát hành (chỉ Windows)

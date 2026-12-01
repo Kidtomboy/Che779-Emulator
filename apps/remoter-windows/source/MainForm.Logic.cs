@@ -256,6 +256,7 @@ namespace Che779.Remoter
 
         private void OnStart(object s, EventArgs e)
         {
+            LogEvent("Bắt đầu chạy");
             string emu = txtEmu.Text.Trim();
             string java = txtJava.Text.Trim();
             if (!File.Exists(emu))
@@ -349,6 +350,7 @@ namespace Che779.Remoter
                 p.Exited += delegate
                 {
                     tab.Status = "Đã dừng";
+                    LogEvent("Tab " + tab.Index + " đã dừng");
                     tab.Sleeping = false;
                     tab.Hidden = false;
                     tab.Cpu = 0;
@@ -386,6 +388,7 @@ namespace Che779.Remoter
         private void OnStop(object s, EventArgs e)
         {
             List<EmuTab> list = RunningOf(Targets());
+            LogEvent("Dừng " + list.Count + " tab");
             ThreadPool.QueueUserWorkItem(delegate { foreach (EmuTab t in list) StopTab(t); });
         }
 
@@ -407,6 +410,7 @@ namespace Che779.Remoter
         private void OnCloseAll(object s, EventArgs e)
         {
             List<EmuTab> list = RunningOf(tabs);
+            LogEvent("Đóng hết (" + list.Count + " tab)");
             ThreadPool.QueueUserWorkItem(delegate { foreach (EmuTab t in list) StopTab(t); });
         }
 
@@ -501,11 +505,13 @@ namespace Che779.Remoter
 
         private void OnSleep(object s, EventArgs e)
         {
+            LogEvent("Ngủ các tab đã chọn");
             SleepTabs(Targets(), true);
         }
 
         private void OnWake(object s, EventArgs e)
         {
+            LogEvent("Đánh thức các tab đã chọn");
             SleepTabs(Targets(), false);
         }
 
@@ -517,6 +523,7 @@ namespace Che779.Remoter
 
         private void OnCleanRam(object s, EventArgs e)
         {
+            LogEvent("Dọn RAM các tab đã chọn");
             CleanRamTabs(RunningOf(Targets()));
         }
 
